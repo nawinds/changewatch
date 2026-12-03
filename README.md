@@ -74,8 +74,9 @@ Google может обновлять CSV с задержкой. Поддержи
 
 ## Устройство и разработка
 
-Один JVM-процесс и одна PostgreSQL. Модули `identity`, `monitoring` и `storage` зависят от `core`;
-`server` собирает приложение. Подробности — в [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Один JVM-процесс и одна PostgreSQL. Модули `identity` и `monitoring` владеют своими моделями и JDBC-адаптерами.
+`server` связывает модули, обслуживает HTTP API и запускает планировщик.
+Подробности — в [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 Границы продукта — в [docs/VISION.md](docs/VISION.md).
 
 Для локальной сборки нужны JDK 25 и Docker для интеграционных тестов:
