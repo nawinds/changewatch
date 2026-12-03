@@ -1,8 +1,15 @@
 server:
+  shutdown: graceful
   port: ${PORT:8080}
   error:
     include-message: never
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 35s
+  task:
+    scheduling:
+      pool:
+        size: 2
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/changewatch}
     username: ${DATABASE_USER:changewatch}
@@ -10,6 +17,8 @@ spring:
     hikari:
       maximum-pool-size: 10
       connection-timeout: 5000
+      data-source-properties:
+        socketTimeout: 20
   jackson:
     deserialization:
       fail-on-unknown-properties: true
@@ -26,6 +35,13 @@ management:
     health:
       show-details: never
 changewatch:
+  identity:
+    host: ${IDENTITY_HOST:localhost}
+    port: ${IDENTITY_PORT:9090}
+    deadline-ms: ${IDENTITY_DEADLINE_MS:2000}
+  outbox:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    topic: ${KAFKA_CHANGE_TOPIC:changewatch.changes.v1}
   scheduler:
     enabled: ${SCHEDULER_ENABLED:true}
     delay-ms: ${SCHEDULER_DELAY_MS:5000}

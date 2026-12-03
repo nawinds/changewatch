@@ -26,12 +26,14 @@
 ```bash
 cp .env.example .env
 # Задайте POSTGRES_PASSWORD в .env
-docker compose up --build -d
+docker compose up --build --wait
 curl http://localhost:8080/actuator/health
 ```
 
-API: `http://localhost:8080/api/v1`. Порты доступны только на localhost; их можно поменять через `APP_PORT` и `DB_PORT` в `.env`.
-`docker compose down` останавливает приложение и сохраняет данные. Параметр `-v` удаляет данные.
+API доступен на `http://localhost:8080/api/v1`. REST и PostgreSQL опубликованы на localhost. Порты можно поменять через `APP_PORT` и `DB_PORT` в `.env`.
+`docker compose down` останавливает сервисы и сохраняет данные в PostgreSQL и Kafka. Параметр `-v` удаляет данные.
+Перед первым запуском поверх БД лабораторной №1 остановите старый сервер командой `docker compose stop server`.
+Flyway перенесёт существующие аккаунты, а токены, мониторы и история сохранятся.
 
 ## Подключение таблицы
 
@@ -70,27 +72,34 @@ Google может обновлять CSV с задержкой. Поддержи
 
 Ошибки возвращаются как `application/problem+json`: 400 — неверные данные, 401 — неверный токен,
 404 — ресурс отсутствует или чужой, 409 — источник занят или срок проверки ещё не наступил,
-502 — ошибка Google Sheets, 500 — внутренняя ошибка.
+502 — ошибка Google Sheets или сервиса аккаунтов, 503 — сервис аккаунтов недоступен,
+504 — истёк срок ожидания ответа от сервиса аккаунтов, 500 — внутренняя ошибка.
 
 ## Устройство и разработка
 
-Один JVM-процесс и одна PostgreSQL. Модули `identity` и `monitoring` владеют своими моделями и JDBC-адаптерами.
-`server` связывает модули, обслуживает HTTP API и запускает планировщик.
-Подробности — в [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-Границы продукта — в [docs/VISION.md](docs/VISION.md).
+`server` обслуживает REST, выполняет проверки таблиц и публикует событие в Kafka при совпадении с правилом.
+`identity` регистрирует аккаунты и проверяет Bearer-токены по gRPC. Подробнее в [описании архитектуры](docs/ARCHITECTURE.md).
 
-Для локальной сборки нужны JDK 25 и Docker для интеграционных тестов:
+Для локальной разработки нужны JDK 25 и Docker. Интеграционные тесты поднимают PostgreSQL и Kafka в Testcontainers,
+запускают отдельный gRPC-сервер и заменяют Google Sheets управляемым адаптером.
 
 ```bash
-./gradlew test
-./gradlew :server:installDist
+./gradlew check ktlintCheck
 ```
 
-Тесты проверяют CSV, выбор строки, правила, HTTP API, доступ, историю, блокировки и откат транзакций.
-Интеграционные тесты запускают PostgreSQL через Testcontainers; Google заменён тестовым адаптером.
+Команда запускает тесты и KtLint во всех модулях и скриптах сборки.
+Чтобы выполнить Kafka-тест с уже запущенным брокером, задайте `TEST_KAFKA_BOOTSTRAP_SERVERS`. Автоматическое форматирование запускается через `./gradlew ktlintFormat`.
 
-Для запуска из IDE поднимите БД командой `docker compose up -d postgres`, задайте `DATABASE_URL`,
-`DATABASE_USER`, `DATABASE_PASSWORD` и выполните `./gradlew :server:run`.
-По умолчанию URL БД — `jdbc:postgresql://localhost:5432/changewatch`, пользователь — `changewatch`.
-Конфигурация также принимает `PORT` (8080), `SCHEDULER_ENABLED` (true), `SCHEDULER_DELAY_MS` (5000), `LOG_LEVEL` (INFO).
-Для ручного режима установите `SCHEDULER_ENABLED=false`.
+Из IDE можно запустить `live.changewatch.identity.grpc.IdentityApplicationKt` и
+`live.changewatch.server.config.ApplicationKt`. Оба сервиса читают `DATABASE_URL`, `DATABASE_USER` и
+`DATABASE_PASSWORD`. Для запуска с Kafka используйте Compose либо задайте `KAFKA_BOOTSTRAP_SERVERS`
+на доступный брокер. Для локального запуска обоих сервисов через Gradle доступны задачи `:identity:run` и `:server:run`.
+
+У REST-сервера планировщик проверок включён по умолчанию. Настройки `SCHEDULER_ENABLED=false` и
+`SCHEDULER_DELAY_MS=5000` управляют режимом и задержкой между проходами. Ручная проверка доступна в обоих режимах.
+
+Посмотреть события после успешной проверки можно из Kafka-контейнера.
+
+```bash
+docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh   --bootstrap-server kafka:9092 --topic changewatch.changes.v1 --from-beginning   --property print.key=true
+```

@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package changewatch.identity.v1;
+option java_package = "live.changewatch.rpc.identity";
+option java_multiple_files = true;
+
+service Identity {
+  rpc Register (RegisterRequest) returns (Credentials);
+  rpc Authenticate (AuthenticateRequest) returns (Account);
+}
+
+message RegisterRequest {
+  string name = 1;
+}
+
+message AuthenticateRequest {
+  string token = 1;
+}
+
+message Account {
+  string id = 1;
+  string name = 2;
+}
+
+message Credentials {
+  Account account = 1;
+  string token = 2;
+}

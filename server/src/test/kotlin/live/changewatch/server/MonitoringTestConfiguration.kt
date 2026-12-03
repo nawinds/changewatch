@@ -1,0 +1,16 @@
+package live.changewatch.server
+
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Primary
+
+@TestConfiguration(proxyBeanMethods = false)
+class MonitoringTestConfiguration {
+    @Bean
+    @Primary
+    fun testClock() = MutableClock()
+
+    @Bean
+    @Primary
+    fun testFetcher() = ControlledFetcher()
+}
