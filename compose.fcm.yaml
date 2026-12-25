@@ -1,0 +1,12 @@
+services:
+  server:
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/changewatch-fcm.json
+      GOOGLE_CLOUD_PROJECT: ${FCM_PROJECT_ID:?Set FCM_PROJECT_ID in .env to enable the FCM override}
+    volumes:
+      - type: bind
+        source: ${FCM_CREDENTIALS_FILE:?Set FCM_CREDENTIALS_FILE in .env to enable the FCM override}
+        target: /run/secrets/changewatch-fcm.json
+        read_only: true
+        bind:
+          create_host_path: false
