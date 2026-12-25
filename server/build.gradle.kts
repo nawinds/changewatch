@@ -11,6 +11,7 @@ dependencies {
     implementation("io.grpc:grpc-netty-shaded")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
     implementation("org.apache.kafka:kafka-clients")
+    implementation("com.google.auth:google-auth-library-oauth2-http:1.40.0")
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
     implementation("org.springframework.boot:spring-boot-starter-validation")

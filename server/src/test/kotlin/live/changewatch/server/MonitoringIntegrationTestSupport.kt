@@ -69,7 +69,7 @@ abstract class MonitoringIntegrationTestSupport {
 
     @BeforeEach
     fun reset() {
-        jdbc.execute("TRUNCATE identity.accounts, sources, monitors, changes, change_outbox CASCADE")
+        jdbc.execute("TRUNCATE identity.accounts, sources, monitors, changes, change_outbox, push_installations CASCADE")
         clock.now = Instant.parse("2026-10-22T12:00:00Z")
         fetcher.table = Table(listOf("Student", "Lab 1"), listOf(listOf("Nikita", "—")))
         fetcher.failure = null

@@ -9,7 +9,7 @@ spring:
   task:
     scheduling:
       pool:
-        size: 2
+        size: 3
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/changewatch}
     username: ${DATABASE_USER:changewatch}
@@ -39,6 +39,8 @@ changewatch:
     host: ${IDENTITY_HOST:localhost}
     port: ${IDENTITY_PORT:9090}
     deadline-ms: ${IDENTITY_DEADLINE_MS:2000}
+  push:
+    enabled: ${FCM_ENABLED:false}
   outbox:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     topic: ${KAFKA_CHANGE_TOPIC:changewatch.changes.v1}
