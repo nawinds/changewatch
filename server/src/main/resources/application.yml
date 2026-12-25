@@ -41,6 +41,10 @@ changewatch:
     deadline-ms: ${IDENTITY_DEADLINE_MS:2000}
   push:
     enabled: ${FCM_ENABLED:false}
+  donations:
+    zbank:
+      base-url: ${ZBANK_BASE_URL:https://karim.top/zbank}
+      api-key: ${ZBANK_MERCHANT_API_KEY:}
   outbox:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     topic: ${KAFKA_CHANGE_TOPIC:changewatch.changes.v1}

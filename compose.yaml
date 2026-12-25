@@ -67,6 +67,8 @@ services:
     environment:
       <<: *database
       IDENTITY_HOST: identity
+      ZBANK_BASE_URL: ${ZBANK_BASE_URL:-https://karim.top/zbank}
+      ZBANK_MERCHANT_API_KEY: ${ZBANK_MERCHANT_API_KEY:-}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
       SCHEDULER_DELAY_MS: ${SCHEDULER_DELAY_MS:-5000}
