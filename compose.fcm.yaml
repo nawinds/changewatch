@@ -1,6 +1,7 @@
 services:
   server:
     environment:
+      FCM_ENABLED: "true"
       GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/changewatch-fcm.json
       GOOGLE_CLOUD_PROJECT: ${FCM_PROJECT_ID:?Set FCM_PROJECT_ID in .env to enable the FCM override}
     volumes:
