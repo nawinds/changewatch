@@ -3,13 +3,14 @@ plugins {
     application
 }
 kotlin { jvmToolchain(25) }
-application { mainClass = "live.changewatch.server.ApplicationKt" }
+application { mainClass = "live.changewatch.server.config.ApplicationKt" }
 dependencies {
-    implementation(project(":core"))
-    implementation(project(":identity"))
+    implementation(project(":rpc"))
     implementation(project(":monitoring"))
-    implementation(project(":storage"))
     implementation(platform("org.springframework.boot:spring-boot-dependencies:3.5.7"))
+    implementation("io.grpc:grpc-netty-shaded")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
+    implementation("org.apache.kafka:kafka-clients")
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
     implementation("org.springframework.boot:spring-boot-starter-validation")
@@ -17,9 +18,11 @@ dependencies {
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.flywaydb:flyway-core")
     implementation("org.flywaydb:flyway-database-postgresql")
-    implementation("org.apache.commons:commons-csv:1.14.1")
     runtimeOnly("org.postgresql:postgresql")
+    testImplementation(project(":identity"))
+    testImplementation("org.postgresql:postgresql")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.testcontainers:kafka:1.21.3")
     testImplementation("org.testcontainers:postgresql:1.21.3")
     testImplementation(kotlin("test"))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

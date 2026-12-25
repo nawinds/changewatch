@@ -1,0 +1,7 @@
+services:
+  postgres:
+    ports: !reset []
+    restart: unless-stopped
+
+  kafka:
+    restart: unless-stopped

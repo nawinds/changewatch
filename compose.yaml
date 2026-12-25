@@ -1,3 +1,8 @@
+x-database: &database
+  DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-changewatch}
+  DATABASE_USER: ${POSTGRES_USER:-changewatch}
+  DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
 services:
   postgres:
     image: postgres:17.6-alpine
@@ -14,20 +19,72 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  kafka:
+    image: apache/kafka:4.4.0
+    environment:
+      CLUSTER_ID: kfA51fQfTl6ZEt4mTzEe6Q
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_MESSAGE_MAX_BYTES: 26000000
+      KAFKA_REPLICA_FETCH_MAX_BYTES: 27000000
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "localhost:9092", "--list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+  identity:
+    build:
+      context: .
+      dockerfile: identity/Dockerfile
+    environment: *database
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/localhost/9090"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+    stop_grace_period: 20s
+    restart: unless-stopped
   server:
     build: .
     environment:
-      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-changewatch}
-      DATABASE_USER: ${POSTGRES_USER:-changewatch}
-      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      <<: *database
+      IDENTITY_HOST: identity
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
       SCHEDULER_DELAY_MS: ${SCHEDULER_DELAY_MS:-5000}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"
     depends_on:
-      postgres:
+      identity:
         condition: service_healthy
+      kafka:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/localhost/8080"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+    stop_grace_period: 80s
     restart: unless-stopped
 volumes:
   postgres-data:
+  kafka-data:

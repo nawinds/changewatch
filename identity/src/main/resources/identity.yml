@@ -1,0 +1,18 @@
+spring:
+  main:
+    web-application-type: none
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/changewatch}
+    username: ${DATABASE_USER:changewatch}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      maximum-pool-size: 4
+      connection-timeout: 2000
+      data-source-properties:
+        socketTimeout: 4
+  flyway:
+    default-schema: identity
+    locations: classpath:db/identity
+changewatch:
+  identity:
+    port: ${IDENTITY_PORT:9090}
