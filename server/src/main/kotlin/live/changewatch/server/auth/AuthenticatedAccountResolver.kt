@@ -8,10 +8,12 @@ import org.springframework.stereotype.Component
 class AuthenticatedAccountResolver(
     private val identity: IdentityClient,
 ) {
-    fun requireAccount(header: String?): AccountResponse {
+    fun requireAccount(header: String?): AccountResponse = identity.authenticate(requireToken(header))
+
+    fun requireToken(header: String?): String {
         if (header == null || !header.startsWith("Bearer ")) {
             throw IdentityFailure(HttpStatus.UNAUTHORIZED, "Invalid or missing bearer token")
         }
-        return identity.authenticate(header.removePrefix("Bearer "))
+        return header.removePrefix("Bearer ")
     }
 }

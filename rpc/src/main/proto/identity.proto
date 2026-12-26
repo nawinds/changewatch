@@ -7,6 +7,9 @@ option java_multiple_files = true;
 service Identity {
   rpc Register (RegisterRequest) returns (Credentials);
   rpc Authenticate (AuthenticateRequest) returns (Account);
+  rpc RegisterWithPassword (PasswordRegistration) returns (Credentials);
+  rpc Login (PasswordLogin) returns (Credentials);
+  rpc EnablePassword (EnablePasswordRequest) returns (Account);
 }
 
 message RegisterRequest {
@@ -17,6 +20,21 @@ message AuthenticateRequest {
   string token = 1;
 }
 
+message PasswordLogin {
+  string login = 1;
+  string password = 2;
+}
+
+message PasswordRegistration {
+  string name = 1;
+  PasswordLogin credentials = 2;
+}
+
+message EnablePasswordRequest {
+  string token = 1;
+  PasswordLogin credentials = 2;
+}
+
 message Account {
   string id = 1;
   string name = 2;
@@ -25,4 +43,5 @@ message Account {
 message Credentials {
   Account account = 1;
   string token = 2;
+  string expires_at = 3;
 }
